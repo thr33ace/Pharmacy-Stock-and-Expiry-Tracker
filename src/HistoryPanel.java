@@ -26,7 +26,20 @@ public class HistoryPanel extends JPanel {
         refreshBtn.setForeground(PharmacyTheme.TEXT_ON_PRIMARY);
         refreshBtn.setPreferredSize(new Dimension(100, 40));
         refreshBtn.addActionListener(e -> refreshTable());
-        header.add(refreshBtn, BorderLayout.EAST);
+
+
+        JButton exportBtn = new JButton("Export to CSV");
+        exportBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        exportBtn.setBackground(PharmacyTheme.PRIMARY);
+        exportBtn.setForeground(PharmacyTheme.TEXT_ON_PRIMARY);
+        exportBtn.setPreferredSize(new Dimension(150, 40));
+        exportBtn.addActionListener(e -> exportData());
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(refreshBtn);
+        buttonPanel.add(exportBtn);
+        header.add(buttonPanel, BorderLayout.EAST);
 
         add(header, BorderLayout.NORTH);
 
@@ -57,6 +70,21 @@ public class HistoryPanel extends JPanel {
                     t.getId(), t.getMedicineName(), t.getBatchNumber(), t.getQuantity(),
                     t.getTimestamp().toString().replace("T", " ")
             });
+        }
+    }
+
+    private void exportData() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export Transaction History");
+        chooser.setSelectedFile(new java.io.File("transaction_history.csv"));
+        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            java.io.File file = chooser.getSelectedFile();
+            if (!file.getName().toLowerCase().endsWith(".csv")) {
+                file = new java.io.File(file.getAbsolutePath() + ".csv");
+            }
+            inventory.exportTransactions(file.getAbsolutePath());
+            JOptionPane.showMessageDialog(this, "History exported to:\n" + file.getAbsolutePath(),
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 }

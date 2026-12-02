@@ -8,11 +8,15 @@ public class Transaction {
     private LocalDateTime timestamp;
 
     public Transaction(String medicineName, String batchNumber, int quantity) {
-        this.id = "TXN-" + System.currentTimeMillis();
+        this("TXN-" + System.currentTimeMillis(), medicineName, batchNumber, quantity, LocalDateTime.now());
+    }
+
+    public Transaction(String id, String medicineName, String batchNumber, int quantity, LocalDateTime timestamp) {
+        this.id = id;
         this.medicineName = medicineName;
         this.batchNumber = batchNumber;
         this.quantity = quantity;
-        this.timestamp = LocalDateTime.now();
+        this.timestamp = timestamp;
     }
 
     public String getId() { return id; }

@@ -1,6 +1,9 @@
 medicineName,batchNumber,quantity,expiryDate
-Paracetamol,PCT-102,100,2028-12-02
-Vitamin C,VTC-305,500,2027-08-17
-Vitamin C,VTC-307,20,2027-02-19
+Paracetamol,PCT-102,80,2028-12-02
+Vitamin C,VTC-305,470,2027-08-17
+Vitamin C,VTC-307,0,2027-02-19
 Amoxicillin,AMX-111,50,2026-12-26
 Multivite,MTV,94,2026-06-06
+Zinc Tablets,ZNC,50,2026-12-26
+Ibroufen,IBF,20,2026-11-03
+Haemoglobin Syrup,HMS-111,30,2026-11-30
