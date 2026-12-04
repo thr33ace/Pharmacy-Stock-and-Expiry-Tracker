@@ -12,20 +12,15 @@ public class MainFrame extends JFrame {
     private CardLayout cardLayout;
 
     public MainFrame(InventoryManager inventory) {
-
-
-        setTitle("MediStock — Pharmacy Expiry Management");
+        setTitle("MediStock - Pharmacy Expiry Management");
         setSize(1200, 750);
+        setMinimumSize(new Dimension(1100, 700));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         getContentPane().setBackground(PharmacyTheme.BACKGROUND);
 
-        // SIDEBAR
-        JPanel sidebar = createSidebar();
-        add(sidebar, BorderLayout.WEST);
-
-        // MAIN CONTENT (with CardLayout to switch between panels)
+        // MAIN CONTENT (CardLayout switches between panels)
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
         contentPanel.setBackground(PharmacyTheme.BACKGROUND);
@@ -42,50 +37,28 @@ public class MainFrame extends JFrame {
         contentPanel.add(alertsPanel, "ALERTS");
         contentPanel.add(historyPanel, "HISTORY");
 
-        // --- GLOBAL REFRESH BUTTON ---
-        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        topBar.setOpaque(false);
-        JButton refreshAllBtn = new JButton("Refresh All Data");
-        refreshAllBtn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        refreshAllBtn.setBackground(PharmacyTheme.SURFACE);
-        refreshAllBtn.setForeground(PharmacyTheme.TEXT_PRIMARY);
-        refreshAllBtn.setBorder(BorderFactory.createLineBorder(PharmacyTheme.BORDER, 1));
-
-        refreshAllBtn.addActionListener(e -> {
-            dashboardPanel.refreshUI();
-            stockPanel.refreshTable();
-            alertsPanel.refreshAlerts();
-            historyPanel.refreshTable();
-        });
-
-        topBar.add(refreshAllBtn);
-        add(topBar, BorderLayout.NORTH);
-        // -----------------------------
-
+        // SIDEBAR (full height, west edge)
+        add(createSidebar(), BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
-        // Show dashboard by default
         cardLayout.show(contentPanel, "DASHBOARD");
     }
 
     private JPanel createSidebar() {
-        JPanel sidebar = new JPanel();
+        JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setPreferredSize(new Dimension(240, 0));
         sidebar.setBackground(PharmacyTheme.PRIMARY_DARK);
-        sidebar.setLayout(new BorderLayout());
 
-        // Logo / Brand area
+        // Brand (plain text, no missing-glyph symbol)
         JPanel brandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 24, 28));
         brandPanel.setOpaque(false);
-
-        JLabel logo = new JLabel("⚕ MediStock");
+        JLabel logo = new JLabel("MediStock");
         logo.setFont(new Font("Segoe UI", Font.BOLD, 22));
         logo.setForeground(PharmacyTheme.TEXT_ON_PRIMARY);
         brandPanel.add(logo);
-
         sidebar.add(brandPanel, BorderLayout.NORTH);
 
-        // Menu items
+        // Menu
         JPanel menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
         menuPanel.setOpaque(false);
@@ -98,14 +71,33 @@ public class MainFrame extends JFrame {
         menuPanel.add(createMenuItem("Dispense", "DISPENSE"));
         menuPanel.add(Box.createVerticalStrut(8));
         menuPanel.add(createMenuItem("Expiry Alerts", "ALERTS"));
+        menuPanel.add(Box.createVerticalStrut(8));
         menuPanel.add(createMenuItem("History", "HISTORY"));
+        menuPanel.add(Box.createVerticalStrut(24));
+
+        // Global refresh lives in the sidebar, not a floating strip
+        JButton refreshAllBtn = new JButton("Refresh All Data");
+        refreshAllBtn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        refreshAllBtn.setForeground(Color.WHITE);
+        refreshAllBtn.setBackground(new Color(255, 255, 255, 30));
+        refreshAllBtn.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        refreshAllBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        refreshAllBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        refreshAllBtn.setFocusPainted(false);
+        refreshAllBtn.addActionListener(e -> {
+            dashboardPanel.refreshUI();
+            stockPanel.refreshTable();
+            alertsPanel.refreshAlerts();
+            historyPanel.refreshTable();
+        });
+        menuPanel.add(refreshAllBtn);
 
         sidebar.add(menuPanel, BorderLayout.CENTER);
 
         // Footer
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEFT, 24, 20));
         footer.setOpaque(false);
-        JLabel version = new JLabel("v1.0 • Student Project");
+        JLabel version = new JLabel("v1.0 - Student Project");
         version.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         version.setForeground(new Color(255, 255, 255, 120));
         footer.add(version);
@@ -116,7 +108,9 @@ public class MainFrame extends JFrame {
 
     private JPanel createMenuItem(String text, String panelName) {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 12));
-        item.setOpaque(false);
+        // Opaque TRUE so the hover highlight actually paints
+        item.setOpaque(true);
+        item.setBackground(PharmacyTheme.PRIMARY_DARK);
         item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
@@ -125,14 +119,13 @@ public class MainFrame extends JFrame {
         label.setForeground(new Color(255, 255, 255, 200));
         item.add(label);
 
-        // Hover effect
         item.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 item.setBackground(new Color(255, 255, 255, 25));
                 label.setForeground(Color.WHITE);
             }
             public void mouseExited(java.awt.event.MouseEvent evt) {
-                item.setBackground(new Color(0, 0, 0, 0));
+                item.setBackground(PharmacyTheme.PRIMARY_DARK);
                 label.setForeground(new Color(255, 255, 255, 200));
             }
             public void mouseClicked(java.awt.event.MouseEvent evt) {
