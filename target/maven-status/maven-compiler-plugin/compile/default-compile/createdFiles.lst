@@ -3,6 +3,7 @@ InventoryManager.class
 Transaction.class
 MainApp.class
 StockPanel.class
+MainFrame$2.class
 PieChartPanel.class
 DispensePanel.class
 PharmacyTheme.class
@@ -14,6 +15,7 @@ MainFrame$1.class
 StockPanel$2.class
 StockPanel$CenterRenderer.class
 StockPanel$1.class
+BarChartPanel.class
 DashboardPanel.class
 MainFrame.class
 StockPanel$StatusBadgeRenderer.class

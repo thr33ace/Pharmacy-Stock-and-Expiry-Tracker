@@ -58,6 +58,14 @@ public class DashboardPanel extends JPanel {
 
         centerWrapper.add(Box.createVerticalStrut(24));
         centerWrapper.add(createChart());
+        centerWrapper.add(Box.createVerticalStrut(24));
+        JLabel barTitle = new JLabel("Units dispensed - last 6 months");
+        barTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        barTitle.setForeground(PharmacyTheme.TEXT_PRIMARY);
+        barTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        centerWrapper.add(barTitle);
+        centerWrapper.add(Box.createVerticalStrut(8));
+        centerWrapper.add(createBarChart());
 
         JScrollPane scroll = new JScrollPane(centerWrapper);
         scroll.setBorder(null);
@@ -97,7 +105,7 @@ public class DashboardPanel extends JPanel {
         banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
 
         if (expired > 0 || critical > 0 || lowStock > 0) {
-            banner.setBackground(new Color(255, 243, 224));
+            banner.setBackground(PharmacyTheme.BANNER_WARN_BG);
             banner.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(PharmacyTheme.WARNING, 1),
                     BorderFactory.createEmptyBorder(16, 20, 16, 20)));
@@ -108,16 +116,16 @@ public class DashboardPanel extends JPanel {
             msg.append("</html>");
             JLabel msgLabel = new JLabel(msg.toString());
             msgLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-            msgLabel.setForeground(new Color(102, 60, 0));
+            msgLabel.setForeground(PharmacyTheme.BANNER_WARN_FG);
             banner.add(msgLabel, BorderLayout.CENTER);
         } else {
-            banner.setBackground(new Color(232, 245, 233));
+            banner.setBackground(PharmacyTheme.BANNER_OK_BG);
             banner.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(PharmacyTheme.SAFE, 1),
                     BorderFactory.createEmptyBorder(16, 20, 16, 20)));
             JLabel msgLabel = new JLabel("<html><b>All Clear:</b> Inventory is up to date. No immediate actions required.</html>");
             msgLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-            msgLabel.setForeground(new Color(27, 94, 32));
+            msgLabel.setForeground(PharmacyTheme.BANNER_OK_FG);
             banner.add(msgLabel, BorderLayout.CENTER);
         }
         return banner;
@@ -163,5 +171,14 @@ public class DashboardPanel extends JPanel {
             else if (status.equals("safe") && !b.isExpired() && b.getDaysUntilExpiry() >= 90) count++;
         }
         return count;
+    }
+
+    private BarChartPanel createBarChart() {
+        BarChartPanel bar = new BarChartPanel(inventory.getMonthlyDispensed());
+        bar.setPreferredSize(new Dimension(400, 220));
+        bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
+        bar.setMinimumSize(new Dimension(400, 220));
+        bar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return bar;
     }
 }

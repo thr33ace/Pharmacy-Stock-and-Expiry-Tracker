@@ -161,4 +161,43 @@ public class InventoryManager {
             e.printStackTrace();
         }
     }
+
+    public String previewDispense(String medicineName, int quantityRequested) {
+        if (quantityRequested <= 0) return "Error: Quantity must be greater than zero.";
+        java.util.List<Batch> matching = new java.util.ArrayList<>();
+        for (Batch b : stock) {
+            if (b.getMedicineName().equalsIgnoreCase(medicineName) && !b.isExpired() && b.getQuantity() > 0)
+                matching.add(b);
+        }
+        if (matching.isEmpty())
+            return "No usable stock for '" + medicineName + "' (not found, all expired, or zero quantity).";
+
+        matching.sort((a, b) -> a.getExpiryDate().compareTo(b.getExpiryDate()));
+        StringBuilder sb = new StringBuilder("FEFO preview for " + quantityRequested + " unit(s) of " + medicineName + ":\n\n");
+        int remaining = quantityRequested;
+        for (Batch b : matching) {
+            if (remaining <= 0) break;
+            int take = Math.min(b.getQuantity(), remaining);
+            sb.append("  Batch ").append(b.getBatchNumber())
+                    .append("   expires ").append(b.getExpiryDate())
+                    .append("   ->   ").append(take).append(" unit(s)\n");
+            remaining -= take;
+        }
+        if (remaining > 0) sb.append("\nShortfall: ").append(remaining).append(" unit(s) unavailable.");
+        else sb.append("\nFull quantity available. Click Dispense to confirm.");
+        return sb.toString();
+    }
+
+    public java.util.Map<String, Integer> getMonthlyDispensed() {
+        java.util.Map<String, Integer> map = new java.util.LinkedHashMap<>();
+        java.time.YearMonth now = java.time.YearMonth.now();
+        for (int i = 5; i >= 0; i--) {
+            map.put(now.minusMonths(i).toString(), 0);
+        }
+        for (Transaction t : transactions) {
+            String key = java.time.YearMonth.from(t.getTimestamp()).toString();
+            if (map.containsKey(key)) map.put(key, map.get(key) + t.getQuantity());
+        }
+        return map;
+    }
 }

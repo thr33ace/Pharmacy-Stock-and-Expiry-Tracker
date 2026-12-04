@@ -10,13 +10,25 @@ public class MainFrame extends JFrame {
     private HistoryPanel historyPanel;
     private JPanel contentPanel;
     private CardLayout cardLayout;
+    private InventoryManager inventory;
+
+
 
     public MainFrame(InventoryManager inventory) {
+        this.inventory = inventory;
         setTitle("MediStock - Pharmacy Expiry Management");
         setSize(1200, 750);
         setMinimumSize(new Dimension(1100, 700));
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                inventory.saveAllData();
+                System.exit(0);
+            }
+        });
+
         setLayout(new BorderLayout());
         getContentPane().setBackground(PharmacyTheme.BACKGROUND);
 
@@ -89,8 +101,28 @@ public class MainFrame extends JFrame {
             stockPanel.refreshTable();
             alertsPanel.refreshAlerts();
             historyPanel.refreshTable();
+            dispensePanel.refreshMedicineList();
         });
         menuPanel.add(refreshAllBtn);
+
+        menuPanel.add(Box.createVerticalStrut(8));
+        JButton darkBtn = new JButton(PharmacyTheme.isDark() ? "Light Mode" : "Dark Mode");
+        darkBtn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        darkBtn.setForeground(Color.WHITE);
+        darkBtn.setBackground(new Color(255, 255, 255, 30));
+        darkBtn.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        darkBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        darkBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        darkBtn.setFocusPainted(false);
+        darkBtn.addActionListener(e -> {
+            PharmacyTheme.setDark(!PharmacyTheme.isDark());
+            SwingUtilities.invokeLater(() -> {
+                dispose();
+                MainFrame fresh = new MainFrame(inventory);
+                fresh.setVisible(true);
+            });
+        });
+        menuPanel.add(darkBtn);
 
         sidebar.add(menuPanel, BorderLayout.CENTER);
 
