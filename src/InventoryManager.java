@@ -200,4 +200,14 @@ public class InventoryManager {
         }
         return map;
     }
+
+    public boolean updateBatch(String batchNumber, String newName, int newQty, java.time.LocalDate newExpiry) {
+        for (int i = 0; i < stock.size(); i++) {
+            if (stock.get(i).getBatchNumber().equals(batchNumber)) {
+                stock.set(i, new Batch(newName, batchNumber, newQty, newExpiry));
+                return true;
+            }
+        }
+        return false;
+    }
 }

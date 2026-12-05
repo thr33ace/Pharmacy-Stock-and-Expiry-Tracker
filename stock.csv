@@ -1,8 +1,8 @@
 medicineName,batchNumber,quantity,expiryDate
 Paracetamol,PCT-102,80,2028-12-02
 Vitamin C,VTC-305,440,2027-08-17
-Amoxicillin,AMX-111,50,2026-12-26
-Multivite,MTV,94,2026-06-06
+Amoxicillin,AMX-111,48,2026-12-26
+Multivite,MTV,95,2026-06-06
 Zinc Tablets,ZNC,50,2026-12-26
-Ibroufen,IBF,20,2026-11-03
-Haemoglobin Syrup,HMS-111,30,2026-11-30
+Haemoglobin Syrup,HMS-111,30,2027-11-30
+Artemether/Lumefantrine tablets,ALT-650,99,2028-12-06

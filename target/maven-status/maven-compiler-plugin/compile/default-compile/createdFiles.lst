@@ -1,5 +1,5 @@
-MainApp$1.class
 InventoryManager.class
+StockPanel$StatusRenderer.class
 Transaction.class
 MainApp.class
 StockPanel.class
@@ -9,13 +9,16 @@ DispensePanel.class
 PharmacyTheme.class
 HistoryPanel$1.class
 Batch.class
+LoginDialog.class
 HistoryPanel.class
 AlertsPanel.class
 MainFrame$1.class
 StockPanel$2.class
-StockPanel$CenterRenderer.class
+Session.class
+UserManager.class
+BackupManager.class
 StockPanel$1.class
 BarChartPanel.class
+StockPanel$3.class
 DashboardPanel.class
 MainFrame.class
-StockPanel$StatusBadgeRenderer.class

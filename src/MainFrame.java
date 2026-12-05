@@ -124,6 +124,42 @@ public class MainFrame extends JFrame {
         });
         menuPanel.add(darkBtn);
 
+        menuPanel.add(Box.createVerticalStrut(8));
+        JButton backupBtn = new JButton("Backup Data");
+        backupBtn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        backupBtn.setForeground(Color.WHITE);
+        backupBtn.setBackground(new Color(255, 255, 255, 30));
+        backupBtn.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        backupBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        backupBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        backupBtn.setFocusPainted(false);
+        backupBtn.setEnabled(Session.isManager());
+        backupBtn.addActionListener(e -> BackupManager.backup(this));
+        menuPanel.add(backupBtn);
+
+        menuPanel.add(Box.createVerticalStrut(8));
+        JButton restoreBtn = new JButton("Restore Data");
+        restoreBtn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        restoreBtn.setForeground(Color.WHITE);
+        restoreBtn.setBackground(new Color(255, 255, 255, 30));
+        restoreBtn.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        restoreBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        restoreBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        restoreBtn.setFocusPainted(false);
+        restoreBtn.setEnabled(Session.isManager());
+        restoreBtn.addActionListener(e -> {
+            if (BackupManager.restore(this)) {
+                inventory.loadAllData();
+                UserManager.load();
+                dashboardPanel.refreshUI();
+                stockPanel.refreshTable();
+                alertsPanel.refreshAlerts();
+                historyPanel.refreshTable();
+                dispensePanel.refreshMedicineList();
+            }
+        });
+        menuPanel.add(restoreBtn);
+
         sidebar.add(menuPanel, BorderLayout.CENTER);
 
         // Footer
@@ -132,6 +168,10 @@ public class MainFrame extends JFrame {
         JLabel version = new JLabel("v1.0 - Student Project");
         version.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         version.setForeground(new Color(255, 255, 255, 120));
+        JLabel who = new JLabel("Signed in: " + Session.getUsername() + " (" + Session.getRole() + ")");
+        who.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        who.setForeground(new Color(255, 255, 255, 160));
+        footer.add(who);
         footer.add(version);
         sidebar.add(footer, BorderLayout.SOUTH);
 
