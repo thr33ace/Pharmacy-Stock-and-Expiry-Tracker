@@ -72,20 +72,7 @@ no internet connection, and no database installation required.
 
 ---
 
-## Screenshots
 
-Add images to `docs/screenshots/` and reference them here:
-
-| View | File |
-|---|---|
-| Dashboard (light) | `docs/screenshots/dashboard-light.png` |
-| Dashboard (dark) | `docs/screenshots/dashboard-dark.png` |
-| Stock inventory | `docs/screenshots/stock.png` |
-| Dispense preview | `docs/screenshots/dispense-preview.png` |
-| Transaction history | `docs/screenshots/history.png` |
-| Sign-in | `docs/screenshots/login.png` |
-
----
 
 ## Technology Stack
 
