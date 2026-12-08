@@ -16,21 +16,20 @@ no internet connection, and no database installation required.
 ## Table of Contents
 
 1. [Features](#features)
-2. [Screenshots](#screenshots)
-3. [Technology Stack](#technology-stack)
-4. [Project Structure](#project-structure)
-5. [Architecture](#architecture)
-6. [Getting Started](#getting-started)
-7. [Building a Runnable JAR](#building-a-runnable-jar)
-8. [Building the Native Windows App](#building-the-native-windows-app)
-9. [Data Storage](#data-storage)
-10. [Roles & Default Accounts](#roles--default-accounts)
-11. [Usage Guide](#usage-guide)
-12. [Business Rules](#business-rules)
-13. [Security Notes](#security-notes)
-14. [Troubleshooting](#troubleshooting)
-15. [Limitations & Future Work](#limitations--future-work)
-16. [Academic Disclaimer](#academic-disclaimer)
+2. [Technology Stack](#technology-stack)
+3. [Project Structure](#project-structure)
+4. [Architecture](#architecture)
+5. [Getting Started](#getting-started)
+6. [Building a Runnable JAR](#building-a-runnable-jar)
+9. [Building the Native Windows App](#building-the-native-windows-app)
+10. [Data Storage](#data-storage)
+11. [Roles & Default Accounts](#roles--default-accounts)
+12. [Usage Guide](#usage-guide)
+13. [Business Rules](#business-rules)
+14. [Security Notes](#security-notes)
+15. [Troubleshooting](#troubleshooting)
+16. [Limitations & Future Work](#limitations--future-work)
+17. [Academic Disclaimer](#academic-disclaimer)
 
 ---
 
@@ -72,20 +71,7 @@ no internet connection, and no database installation required.
 
 ---
 
-## Screenshots
 
-Add images to `docs/screenshots/` and reference them here:
-
-| View | File |
-|---|---|
-| Dashboard (light) | `docs/screenshots/dashboard-light.png` |
-| Dashboard (dark) | `docs/screenshots/dashboard-dark.png` |
-| Stock inventory | `docs/screenshots/stock.png` |
-| Dispense preview | `docs/screenshots/dispense-preview.png` |
-| Transaction history | `docs/screenshots/history.png` |
-| Sign-in | `docs/screenshots/login.png` |
-
----
 
 ## Technology Stack
 
