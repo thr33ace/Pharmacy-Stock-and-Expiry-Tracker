@@ -34,6 +34,7 @@ public class HistoryPanel extends JPanel {
         exportBtn.setForeground(PharmacyTheme.TEXT_ON_PRIMARY);
         exportBtn.setPreferredSize(new Dimension(150, 40));
         exportBtn.addActionListener(e -> exportData());
+        exportBtn.setEnabled(Session.isManager());
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonPanel.setOpaque(false);
@@ -63,7 +64,6 @@ public class HistoryPanel extends JPanel {
     }
 
     public void refreshTable() {
-        System.out.println("[DEBUG] Refresh button clicked. Current transactions in memory: " + inventory.getTransactions().size());
         model.setRowCount(0);
         for (Transaction t : inventory.getTransactions()) {
             model.addRow(new Object[]{
@@ -73,7 +73,13 @@ public class HistoryPanel extends JPanel {
         }
     }
 
-    private void exportData() {
+        private void exportData() {
+            if (!Session.isManager()) {
+                JOptionPane.showMessageDialog(this, "Manager role required for this action.",
+                        "Access Denied", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            // ... rest unchanged
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Export Transaction History");
         chooser.setSelectedFile(new java.io.File("transaction_history.csv"));

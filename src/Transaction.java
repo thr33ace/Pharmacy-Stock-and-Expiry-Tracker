@@ -1,6 +1,9 @@
 import java.time.LocalDateTime;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Transaction {
+    private static final AtomicLong SEQ = new AtomicLong();
+
     private String id;
     private String medicineName;
     private String batchNumber;
@@ -8,7 +11,8 @@ public class Transaction {
     private LocalDateTime timestamp;
 
     public Transaction(String medicineName, String batchNumber, int quantity) {
-        this("TXN-" + System.currentTimeMillis(), medicineName, batchNumber, quantity, LocalDateTime.now());
+        this("TXN-" + System.currentTimeMillis() + "-" + SEQ.incrementAndGet(),
+                medicineName, batchNumber, quantity, LocalDateTime.now());
     }
 
     public Transaction(String id, String medicineName, String batchNumber, int quantity, LocalDateTime timestamp) {

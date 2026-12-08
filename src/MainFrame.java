@@ -13,6 +13,14 @@ public class MainFrame extends JFrame {
     private InventoryManager inventory;
 
 
+    private void refreshAllViews() {
+        dashboardPanel.refreshUI();
+        stockPanel.refreshTable();
+        alertsPanel.refreshAlerts();
+        historyPanel.refreshTable();
+        dispensePanel.refreshMedicineList();
+    }
+
 
     public MainFrame(InventoryManager inventory) {
         this.inventory = inventory;
@@ -39,7 +47,7 @@ public class MainFrame extends JFrame {
 
         dashboardPanel = new DashboardPanel(inventory);
         stockPanel = new StockPanel(inventory);
-        dispensePanel = new DispensePanel(inventory);
+        dispensePanel = new DispensePanel(inventory, this::refreshAllViews);
         alertsPanel = new AlertsPanel(inventory);
         historyPanel = new HistoryPanel(inventory);
 
@@ -96,13 +104,7 @@ public class MainFrame extends JFrame {
         refreshAllBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         refreshAllBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
         refreshAllBtn.setFocusPainted(false);
-        refreshAllBtn.addActionListener(e -> {
-            dashboardPanel.refreshUI();
-            stockPanel.refreshTable();
-            alertsPanel.refreshAlerts();
-            historyPanel.refreshTable();
-            dispensePanel.refreshMedicineList();
-        });
+        refreshAllBtn.addActionListener(e -> refreshAllViews());
         menuPanel.add(refreshAllBtn);
 
         menuPanel.add(Box.createVerticalStrut(8));

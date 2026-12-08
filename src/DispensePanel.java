@@ -7,9 +7,11 @@ public class DispensePanel extends JPanel {
     private JComboBox<String> nameBox;
     private JTextField qtyField;
     private JTextArea resultArea;
+    private final Runnable onDataChanged;
 
-    public DispensePanel(InventoryManager inventory) {
+    public DispensePanel(InventoryManager inventory, Runnable onDataChanged) {
         this.inventory = inventory;
+        this.onDataChanged = onDataChanged;
         setLayout(new BorderLayout(0, 24));
         setBackground(PharmacyTheme.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
@@ -114,8 +116,8 @@ public class DispensePanel extends JPanel {
             String result = inventory.dispenseMedicineGUI(name, qty);
             resultArea.setText(result);
             if (!result.startsWith("Error")) {
-                inventory.recordTransaction(name, "DISPENSED", qty);
                 inventory.saveAllData();
+                if (onDataChanged != null) onDataChanged.run();
             }
             qtyField.setText("");
             refreshMedicineList();
