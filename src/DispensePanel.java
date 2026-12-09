@@ -1,86 +1,94 @@
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDate;
 import java.util.TreeSet;
 
 public class DispensePanel extends JPanel {
-    private InventoryManager inventory;
-    private JComboBox<String> nameBox;
-    private JTextField qtyField;
-    private JTextArea resultArea;
+    private final InventoryManager inventory;
     private final Runnable onDataChanged;
+    private JComboBox<String> nameBox;
+    private JSpinner qtySpinner;
+    private JTextArea resultArea;
+    private JLabel availability;
+    private JPanel resultCard;
 
     public DispensePanel(InventoryManager inventory, Runnable onDataChanged) {
         this.inventory = inventory;
         this.onDataChanged = onDataChanged;
-        setLayout(new BorderLayout(0, 24));
+        setLayout(new BorderLayout(0, 14));
         setBackground(PharmacyTheme.BACKGROUND);
-        setBorder(BorderFactory.createEmptyBorder(32, 32, 32, 32));
+        setBorder(BorderFactory.createEmptyBorder(24, 28, 20, 28));
+        add(UiUtil.header("Dispense Medicine", "FEFO — earliest expiry first, expired batches never dispensed"), BorderLayout.NORTH);
 
-        JPanel header = new JPanel(new BorderLayout());
-        header.setOpaque(false);
-        JLabel title = new JLabel("Dispense Medicine");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        title.setForeground(PharmacyTheme.TEXT_PRIMARY);
-        header.add(title, BorderLayout.WEST);
-        add(header, BorderLayout.NORTH);
+        JPanel grid = new JPanel(new GridLayout(1, 2, 14, 0));
+        grid.setOpaque(false);
 
-        JPanel inputCard = new JPanel(new GridBagLayout());
-        inputCard.setBackground(PharmacyTheme.SURFACE);
-        inputCard.setBorder(BorderFactory.createLineBorder(PharmacyTheme.BORDER, 1));
+        JPanel inputCard = UiUtil.card(18);
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(12, 12, 12, 12);
+        gbc.insets = new Insets(8, 4, 8, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
-        inputCard.add(new JLabel("Medicine:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        JLabel medLab = new JLabel("Medicine");
+        medLab.setFont(UiUtil.font(12, Font.BOLD));
+        medLab.setForeground(PharmacyTheme.TEXT_SECONDARY);
+        form.add(medLab, gbc);
+        gbc.gridx = 1; gbc.weightx = 1;
         nameBox = new JComboBox<>();
-        nameBox.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        inputCard.add(nameBox, gbc);
+        nameBox.setFont(UiUtil.font(14, Font.PLAIN));
+        nameBox.addActionListener(e -> updateAvailability());
+        form.add(nameBox, gbc);
 
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
-        inputCard.add(new JLabel("Quantity:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        qtyField = new JTextField(20);
-        qtyField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        inputCard.add(qtyField, gbc);
+        JLabel qtyLab = new JLabel("Quantity");
+        qtyLab.setFont(UiUtil.font(12, Font.BOLD));
+        qtyLab.setForeground(PharmacyTheme.TEXT_SECONDARY);
+        form.add(qtyLab, gbc);
+        gbc.gridx = 1; gbc.weightx = 1;
+        qtySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 100000, 1));
+        qtySpinner.setFont(UiUtil.font(14, Font.PLAIN));
+        form.add(qtySpinner, gbc);
 
-        gbc.gridx = 1; gbc.gridy = 2;
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
+        availability = new JLabel(" ");
+        availability.setFont(UiUtil.font(12, Font.PLAIN));
+        availability.setForeground(PharmacyTheme.TEXT_SECONDARY);
+        form.add(availability, gbc);
+
+        gbc.gridy = 3;
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
-
-        JButton previewBtn = new JButton("Preview");
-        previewBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        previewBtn.setBackground(PharmacyTheme.SURFACE);
-        previewBtn.setForeground(PharmacyTheme.TEXT_PRIMARY);
-        previewBtn.setBorder(BorderFactory.createLineBorder(PharmacyTheme.BORDER, 1));
-        previewBtn.setPreferredSize(new Dimension(120, 45));
+        JButton previewBtn = UiUtil.outline("Preview", Icons.get("search", 14, PharmacyTheme.TEXT_PRIMARY));
+        previewBtn.setPreferredSize(new Dimension(115, 40));
         previewBtn.addActionListener(e -> performPreview());
-
-        JButton dispenseBtn = new JButton("Dispense");
-        dispenseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        dispenseBtn.setBackground(PharmacyTheme.PRIMARY);
-        dispenseBtn.setForeground(PharmacyTheme.TEXT_ON_PRIMARY);
-        dispenseBtn.setPreferredSize(new Dimension(140, 45));
+        JButton dispenseBtn = UiUtil.primary("Dispense", Icons.get("pill", 15, PharmacyTheme.TEXT_ON_PRIMARY));
+        dispenseBtn.setPreferredSize(new Dimension(135, 40));
         dispenseBtn.addActionListener(e -> performDispense());
+        buttons.add(previewBtn); buttons.add(dispenseBtn);
+        form.add(buttons, gbc);
+        inputCard.add(form, BorderLayout.NORTH);
+        grid.add(inputCard);
 
-        buttons.add(previewBtn);
-        buttons.add(dispenseBtn);
-        inputCard.add(buttons, gbc);
-
-        add(inputCard, BorderLayout.NORTH);
-
+        resultCard = UiUtil.card(18);
+        JLabel resTitle = new JLabel("Allocation preview");
+        resTitle.setFont(UiUtil.font(13, Font.BOLD));
+        resTitle.setForeground(PharmacyTheme.TEXT_PRIMARY);
+        resultCard.add(resTitle, BorderLayout.NORTH);
         resultArea = new JTextArea();
         resultArea.setEditable(false);
-        resultArea.setFont(new Font("Consolas", Font.PLAIN, 14));
+        resultArea.setFont(new Font("Consolas", Font.PLAIN, 13));
         resultArea.setBackground(PharmacyTheme.SURFACE);
         resultArea.setForeground(PharmacyTheme.TEXT_PRIMARY);
-        resultArea.setMargin(new Insets(20, 20, 20, 20));
-        resultArea.setText("Select a medicine and quantity, then Preview or Dispense.");
-        JScrollPane scrollPane = new JScrollPane(resultArea);
-        scrollPane.setBorder(BorderFactory.createLineBorder(PharmacyTheme.BORDER, 1));
-        add(scrollPane, BorderLayout.CENTER);
+        resultArea.setMargin(new Insets(12, 8, 8, 8));
+        resultArea.setText("Select a medicine and quantity,\nthen Preview to inspect the FEFO allocation\nor Dispense to commit.");
+        JScrollPane sp = new JScrollPane(resultArea);
+        sp.setBorder(null);
+        resultCard.add(sp, BorderLayout.CENTER);
+        grid.add(resultCard);
 
+        add(grid, BorderLayout.CENTER);
         refreshMedicineList();
     }
 
@@ -88,41 +96,60 @@ public class DispensePanel extends JPanel {
         String selected = (String) nameBox.getSelectedItem();
         TreeSet<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (Batch b : inventory.getStock()) names.add(b.getMedicineName());
-        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        for (String n : names) model.addElement(n);
-        nameBox.setModel(model);
+        DefaultComboBoxModel<String> m = new DefaultComboBoxModel<>();
+        for (String n : names) m.addElement(n);
+        nameBox.setModel(m);
         if (selected != null) nameBox.setSelectedItem(selected);
+        updateAvailability();
     }
 
-    private int parseQty() throws NumberFormatException {
-        return Integer.parseInt(qtyField.getText().trim());
+    private void updateAvailability() {
+        String name = (String) nameBox.getSelectedItem();
+        if (name == null) { availability.setText("No stock available."); return; }
+        int units = 0, batches = 0;
+        LocalDate earliest = null;
+        for (Batch b : inventory.getStock()) {
+            if (b.getMedicineName().equalsIgnoreCase(name) && !b.isExpired() && b.getQuantity() > 0) {
+                units += b.getQuantity(); batches++;
+                if (earliest == null || b.getExpiryDate().isBefore(earliest)) earliest = b.getExpiryDate();
+            }
+        }
+        if (batches == 0) availability.setText("No usable stock (expired or empty).");
+        else availability.setText(units + " usable units across " + batches + " batch(es) • earliest expiry " + earliest);
+    }
+
+    private void setResult(String text, String kind) {
+        resultArea.setText(text);
+        Color border = kind.equals("ok") ? PharmacyTheme.SAFE : kind.equals("warn") ? PharmacyTheme.WARNING
+                : kind.equals("error") ? PharmacyTheme.DANGER : PharmacyTheme.BORDER;
+        resultCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(border, 1, true),
+                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
     }
 
     private void performPreview() {
         String name = (String) nameBox.getSelectedItem();
-        if (name == null) { resultArea.setText("Error: no medicine selected."); return; }
-        try {
-            resultArea.setText(inventory.previewDispense(name, parseQty()));
-        } catch (NumberFormatException e) {
-            resultArea.setText("Error: please enter a valid whole number for quantity.");
-        }
+        if (name == null) { setResult("Error: no medicine selected.", "error"); return; }
+        int qty = (Integer) qtySpinner.getValue();
+        String r = inventory.previewDispense(name, qty);
+        setResult(r, r.startsWith("Error") || r.startsWith("No usable") ? "error" : r.contains("Shortfall") ? "warn" : "info");
     }
 
     private void performDispense() {
         String name = (String) nameBox.getSelectedItem();
-        if (name == null) { resultArea.setText("Error: no medicine selected."); return; }
-        try {
-            int qty = parseQty();
-            String result = inventory.dispenseMedicineGUI(name, qty);
-            resultArea.setText(result);
-            if (!result.startsWith("Error")) {
-                inventory.saveAllData();
-                if (onDataChanged != null) onDataChanged.run();
-            }
-            qtyField.setText("");
-            refreshMedicineList();
-        } catch (NumberFormatException e) {
-            resultArea.setText("Error: please enter a valid whole number for quantity.");
+        if (name == null) { setResult("Error: no medicine selected.", "error"); return; }
+        int qty = (Integer) qtySpinner.getValue();
+        String result = inventory.dispenseMedicineGUI(name, qty);
+        if (result.startsWith("Error")) {
+            setResult(result, "error");
+        } else {
+            setResult(result + "\n\nTransaction(s) recorded. Stock updated.", result.startsWith("Warning") ? "warn" : "ok");
+            inventory.saveAllData();
+            if (onDataChanged != null) onDataChanged.run();
+            Toast.show(SwingUtilities.getWindowAncestor(this),
+                    result.startsWith("Warning") ? result : "Dispensed " + qty + " unit(s) of " + name,
+                    result.startsWith("Warning") ? Toast.Kind.WARN : Toast.Kind.OK);
         }
+        refreshMedicineList();
     }
 }
